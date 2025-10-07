@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игровая поддержка SIVERSTAL SMP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <style>
+        :root {
+            --bg: #ffffffad;
+            --text: #000000;
+            --primary: #000000;
+            --secondary: #333333;
+            --accent: #555555;
+            --light: #f5f5f588;
+            --dark: #111111;
+            --gray: #888888;
+            --light-gray: #e0e0e0a6;
+            --dark-gray: #444444;
+            --urgent: #ff3b30;
+            --high-priority: #ff9500;
+            --medium-priority: #ffcc00;
+            --low-priority: #4cd964;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-image: url('https://sun9-28.userapi.com/s/v1/if2/cimy5xPs-Zn6xwYMuay7FyX1wl6HddZUlPBP2JzAKgVp6z4ZGwTOWh_z2kYyqhTI-OKrvUIhOdzDpugZLjLo_Hfd.jpg?quality=95&as=32x21,48x31,72x47,108x70,160x104,240x156,360x234,480x312,540x351,640x416,720x468,1080x702,1280x832,1440x937,2560x1665&from=bu&cs=2560x0');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, 
+                rgba(0, 0, 0, 0) 0%, 
+                rgba(0, 0, 0, 0.2) 20%, 
+                rgba(0, 0, 0, 0.4) 40%, 
+                rgba(0, 0, 0, 0.6) 60%, 
+                rgba(0, 0, 0, 0.8) 80%, 
+                rgba(0, 0, 0, 0.9) 100%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body.scrolled::before {
+            opacity: 1;
+        }
+
+        .stars-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 160px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 200px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 240px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 280px 80px, #eee, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 320px 30px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 360px 70px, #eee, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 400px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 440px 80px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 500px 500px;
+            opacity: 0;
+            transition: opacity 1s ease;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body.scrolled .stars-overlay {
+            opacity: 0.3;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            padding: 10px 0;
+            background-color: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled .header-content {
+            transform: scale(0.95);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header.scrolled .logo {
+            font-size: 20px;
+        }
+
+        .logo-icon {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .auth-buttons .btn {
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+
+        .btn:hover:after {
+            animation: ripple 1s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 1;
+            }
+            20% {
+                transform: scale(25, 25);
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: scale(40, 40);
+            }
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid white;
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--bg);
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .user-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .user-nickname {
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-status {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .change-user-btn {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .change-user-btn:hover {
+            color: var(--dark);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .main-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--text);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            background-color: var(--bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .main-title:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #ffa8a8, #ff6b6b);
+            background-size: 200% 100%;
+            animation: gradientMove 3s linear infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .board-container {
+            display: flex;
+            gap: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            height: fit-content;
+            border: 1px solid var(--light-gray);
+            animation: slideInLeft 0.5s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+        }
+
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            color: var(--dark);
+        }
+
+        .filter-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .filter-option:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: translateX(5px);
+        }
+
+        .filter-option input {
+            cursor: pointer;
+        }
+
+        .board-content {
+            flex: 1;
+            background-color: var(--bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--light-gray);
+            animation: slideInRight 0.5s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            position: relative;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border-radius: 4px 4px 0 0;
+        }
+
+        .tab:hover {
+            color: var(--dark);
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .tab.active {
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .tab.active:after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--dark);
+            border-radius: 3px;
+        }
+
+        .search-bar {
+            display: flex;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 45px 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 30px;
+            outline: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .search-bar input:focus {
+            border-color: var(--gray);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-bar button {
+            position: absolute;
+            right: 5px;
+            top: 5px;
+            padding: 7px 12px;
+            background-color: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar button:hover {
+            background-color: var(--primary);
+            transform: rotate(10deg);
+        }
+
+        .ticket-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--dark-gray);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .ticket {
+            background-color: var(--bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+            border: 1px solid var(--light-gray);
+            animation: ticketAppear 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ticket:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+            pointer-events: none;
+        }
+
+        @keyframes ticketAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .ticket:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* ЦВЕТА ТОЛЬКО ДЛЯ АДМИНОВ */
+        .admin-mode .ticket.pinned {
+            border-left-color: var(--dark);
+            background-color: var(--light);
+        }
+
+        .admin-mode .ticket.urgent {
+            border-left-color: var(--urgent);
+            background-color: rgba(255, 59, 48, 0.1);
+        }
+
+        .admin-mode .ticket.priority-high {
+            border-left-color: var(--high-priority);
+            background-color: rgba(255, 149, 0, 0.1);
+        }
+
+        .admin-mode .ticket.priority-critical {
+            border-left-color: var(--urgent);
+            background-color: rgba(255, 59, 48, 0.1);
+        }
+
+        .admin-mode .ticket.priority-medium {
+            border-left-color: var(--medium-priority);
+            background-color: rgba(255, 204, 0, 0.1);
+        }
+
+        .admin-mode .ticket.priority-low {
+            border-left-color: var(--low-priority);
+            background-color: rgba(76, 217, 100, 0.1);
+        }
+
+        /* ДЛЯ ИГРОКОВ - ВСЕ ТИКЕТЫ БЕЛЫЕ */
+        .ticket:not(.admin-mode) {
+            border-left-color: #e0e0e0 !important;
+            background-color: var(--bg) !important;
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .ticket-title {
+            font-weight: 600;
+            font-size: 17px;
+            color: var(--dark);
+            flex: 1;
+        }
+
+        .ticket-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .ticket-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-open {
+            background-color: #e0e0e0;
+            color: var(--dark);
+        }
+
+        .status-answered {
+            background-color: #d0d0d0;
+            color: var(--dark);
+        }
+
+        .status-closed {
+            background-color: #c0c0c0;
+            color: var(--dark);
+        }
+
+        .ticket-category {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background-color: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .priority-indicator {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+
+        .priority-high .priority-indicator {
+            background-color: var(--high-priority);
+            color: white;
+        }
+
+        .priority-critical .priority-indicator {
+            background-color: var(--urgent);
+            color: white;
+        }
+
+        .priority-medium .priority-indicator {
+            background-color: var(--medium-priority);
+            color: black;
+        }
+
+        .priority-low .priority-indicator {
+            background-color: var(--low-priority);
+            color: black;
+        }
+
+        .ticket-content {
+            margin-bottom: 15px;
+            color: var(--dark-gray);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .ticket-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .ticket-author {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-badge {
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background-color: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .badge-player {
+            background-color: #e0e0e0;
+        }
+
+        .badge-admin {
+            background-color: #d0d0d0;
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ticket-actions button {
+            background: none;
+            border: none;
+            color: var(--gray);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            padding: 5px 8px;
+            border-radius: 4px;
+        }
+
+        .ticket-actions button:hover:not(:disabled) {
+            color: var(--dark);
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .ticket-actions button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .ticket-actions button.active {
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .ticket-actions button.liked {
+            color: #ff3b30;
+        }
+
+        .ticket-actions button.delete-btn {
+            color: #ff3b30;
+        }
+
+        .ticket-actions button.delete-btn:hover {
+            background-color: rgba(255, 59, 48, 0.1);
+        }
+
+        .pinned-label {
+            display: inline-block;
+            background-color: var(--dark);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        .urgent-label {
+            display: inline-block;
+            background-color: var(--urgent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .ticket-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .priority-select {
+            padding: 6px 10px;
+            border: 1px solid var(--light-gray);
+            border-radius: 4px;
+            font-size: 13px;
+            background-color: white;
+        }
+
+        .pin-btn {
+            background: none;
+            border: 1px solid var(--light-gray);
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .pin-btn:hover {
+            background-color: var(--light-gray);
+        }
+
+        .pin-btn.pinned {
+            background-color: var(--dark);
+            color: white;
+            border-color: var(--dark);
+        }
+
+        .delete-btn {
+            background: none;
+            border: 1px solid #ff3b30;
+            color: #ff3b30;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            background-color: rgba(255, 59, 48, 0.1);
+        }
+
+        .new-ticket-form {
+            background-color: var(--bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            border: 1px solid var(--light-gray);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--gray);
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background-color: var(--dark);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .submit-btn:hover {
+            background-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .admin-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .admin-only {
+            display: none;
+        }
+
+        .admin-mode .admin-only {
+            display: block;
+        }
+
+        .admin-mode .user-only {
+            display: none;
+        }
+
+        .reply-form {
+            margin-top: 15px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .reply-form.active {
+            display: block;
+        }
+
+        .reply-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 10px;
+            transition: border 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .reply-input:focus {
+            border-color: var(--gray);
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .reply-submit {
+            background-color: var(--dark);
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .reply-submit:hover {
+            background-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .admin-response {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--light-gray);
+        }
+
+        .admin-response p {
+            margin-bottom: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .admin-response strong {
+            color: var(--dark);
+        }
+
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .login-modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .login-form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-modal.active .login-form {
+            transform: translateY(0);
+        }
+
+        .login-form:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #4a4a4a, #7a7a7a, #4a4a4a);
+            background-size: 200% 100%;
+            animation: gradientMove 3s linear infinite;
+        }
+
+        .login-form h2 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--dark);
+        }
+
+        .login-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .login-form .submit-btn {
+            width: 100%;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: var(--dark);
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1001;
+            animation: slideInRight 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .notification.active {
+            display: block;
+        }
+
+        .comment {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: var(--light);
+            border-radius: 8px;
+            border-left: 3px solid var(--light-gray);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .comment p {
+            margin-bottom: 5px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .comment-author {
+            font-size: 12px;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .comment-form {
+            margin-top: 15px;
+            display: none;
+        }
+
+        .comment-form.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .comment-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 10px;
+            transition: border 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .comment-input:focus {
+            border-color: var(--gray);
+            outline: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .comment-submit {
+            background-color: var(--dark);
+            color: white;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .comment-submit:hover {
+            background-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            z-index: 99;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+
+        .floating-btn:hover {
+            transform: translateY(-5px) rotate(5deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .scroll-top {
+            bottom: 100px;
+            background-color: var(--dark);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .board-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .ticket-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .ticket-meta {
+                flex-wrap: wrap;
+            }
+
+            .ticket-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .ticket-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .ticket-controls {
+                flex-direction: column;
+            }
+
+            header.scrolled .logo {
+                font-size: 18px;
+            }
+
+            .floating-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+
+            .scroll-top {
+                bottom: 80px;
+            }
+        }
+
+        .sync-status {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            background-color: var(--dark);
+            color: white;
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .sync-status.connected {
+            background-color: #000000;
+        }
+
+        .sync-status.syncing {
+            background-color: #ff9500;
+        }
+
+        .sync-status.error {
+            background-color: #ff3b30;
+        }
+
+        .sync-status .fa-sync-alt {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="stars-overlay"></div>
+    
+    <header id="main-header">
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-gamepad logo-icon"></i>
+                <span>Игровая Поддержка SIVERSTAL SMP</span>
+            </div>
+            <div class="auth-buttons">
+                <button class="btn btn-outline" id="login-btn">Вход для админов</button>
+                <button class="btn btn-primary admin-only" id="admin-logout">Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="login-modal" id="login-modal">
+        <div class="login-form">
+            <h2>Вход для администратора</h2>
+            <div class="form-group">
+                <label for="login-username">Логин</label>
+                <input type="text" id="login-username" placeholder="Введите логин">
+            </div>
+            <div class="form-group">
+                <label for="login-password">Пароль</label>
+                <input type="password" id="login-password" placeholder="Введите пароль">
+            </div>
+            <button class="submit-btn" id="login-submit">Войти</button>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <div class="sync-status" id="sync-status">
+        <i class="fas fa-sync-alt"></i>
+        <span>Синхронизация...</span>
+    </div>
+
+    <main class="container">
+        <div class="user-info" id="user-info">
+            <div class="user-avatar" id="user-avatar">?</div>
+            <div class="user-details">
+                <div class="user-nickname" id="user-nickname">Неизвестный игрок</div>
+            </div>
+            <button class="change-user-btn" id="change-user-btn">
+                <i class="fas fa-edit"></i> Сменить ник
+            </button>
+        </div>
+
+        <h1 class="main-title">Доска вопросов и ответов</h1>
+
+        <div class="board-container">
+            <aside class="sidebar">
+                <div class="filter-section">
+                    <h3 class="filter-title"><i class="fas fa-filter"></i> Фильтры</h3>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" name="filter" value="open" checked> Открытые
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="filter" value="closed"> Закрытые
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="filter" value="pinned" checked> Закреплённые
+                        </label>
+                        <div class="admin-only">
+                            <label class="filter-option">
+                                <input type="checkbox" name="filter" value="active" checked> Активные тикеты
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" name="filter" value="resolved"> Решённые тикеты
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3 class="filter-title"><i class="fas fa-tag"></i> Категории</h3>
+                    <div class="filter-options">
+                        <label class="filter-option">
+                            <input type="checkbox" name="category" value="technical" checked> Техническая
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="category" value="lore" checked> Лорная
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="category" value="mods" checked> Проблема с модами
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="category" value="cooperation" checked> Сотрудничество
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="category" value="origin" checked> Проблемы с ориджином
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="category" value="stuck" checked> Застрял
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" name="category" value="other" checked> Другое
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary user-only" id="new-ticket-btn" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-plus"></i> Новый запрос
+                </button>
+            </aside>
+
+            <div class="board-content">
+                <div class="tabs">
+                    <div class="tab active" data-tab="all">Все вопросы</div>
+                    <div class="tab" data-tab="my">Мои запросы</div>
+                    <div class="tab admin-only" data-tab="admin">Панель админа</div>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" placeholder="Поиск по вопросам..." id="search-input">
+                    <button id="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+
+                <div class="new-ticket-form user-only" id="ticket-form" style="display: none;">
+                    <h3><i class="fas fa-ticket-alt"></i> Новый запрос</h3>
+                    <form id="submit-ticket">
+                        <div class="form-group">
+                            <label for="ticket-title">Тема</label>
+                            <input type="text" id="ticket-title" placeholder="Кратко опишите проблему" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-category">Категория</label>
+                            <select id="ticket-category">
+                                <option value="technical">Техническая</option>
+                                <option value="lore">Лорная</option>
+                                <option value="mods">Проблема с модами</option>
+                                <option value="cooperation">Сотрудничество</option>
+                                <option value="origin">Проблемы с ориджином</option>
+                                <option value="stuck">Застрял</option>
+                                <option value="other">Другое</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-content">Описание</label>
+                            <textarea id="ticket-content" placeholder="Подробно опишите вашу проблему или вопрос" required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">Отправить</button>
+                    </form>
+                </div>
+
+                <div class="ticket-list" id="ticket-list">
+                    <!-- Тикеты будут добавляться здесь -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="floating-btn" id="new-ticket-float">
+        <i class="fas fa-plus"></i>
+    </div>
+
+    <div class="floating-btn scroll-top" id="scroll-top" style="display: none;">
+        <i class="fas fa-arrow-up"></i>
+    </div>
+
+    <script>
+        // Конфигурация Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAcfJCcpcaDOKcxrdYRTXqb-jVuE3qjaq8",
+            authDomain: "diver-4505d.firebaseapp.com",
+            databaseURL: "https://diver-4505d-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "diver-4505d",
+            storageBucket: "diver-4505d.firebasestorage.app",
+            messagingSenderId: "868376058529",
+            appId: "1:868376058529:web:45e543ac8dbb1ef5862ee0"
+        };
+
+        // Инициализация Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // Текущий пользователь
+        let currentUser = {
+            name: localStorage.getItem('userNickname') || 'Неизвестный игрок',
+            isAdmin: false
+        };
+
+        // Все тикеты теперь хранятся только в Firebase
+        let tickets = [];
+
+        // Хранилище лайков пользователя (только локально)
+        let userLikes = JSON.parse(localStorage.getItem('userLikes')) || {};
+
+        // Инициализация Firebase синхронизации
+        function initFirebaseSync() {
+            const ticketsRef = database.ref('tickets');
+            const syncStatus = document.getElementById('sync-status');
+            
+            // Обновляем статус синхронизации
+            ticketsRef.on('value', (snapshot) => {
+                syncStatus.innerHTML = '<i class="fas fa-check"></i><span>Синхронизировано</span>';
+                syncStatus.className = 'sync-status connected';
+                
+                const firebaseTickets = snapshot.val();
+                if (firebaseTickets) {
+                    // Конвертируем объект в массив
+                    const ticketsArray = Object.keys(firebaseTickets).map(key => {
+                        return { id: key, ...firebaseTickets[key] };
+                    });
+                    
+                    tickets = ticketsArray;
+                    renderTickets();
+                } else {
+                    tickets = [];
+                    renderTickets();
+                }
+            }, (error) => {
+                syncStatus.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>Оффлайн</span>';
+                syncStatus.className = 'sync-status error';
+                console.error('Ошибка Firebase:', error);
+            });
+        }
+
+        // Функция сохранения в Firebase
+        function saveTicketsToFirebase() {
+            const ticketsRef = database.ref('tickets');
+            
+            // Конвертируем массив в объект для Firebase
+            const ticketsObject = {};
+            tickets.forEach(ticket => {
+                ticketsObject[ticket.id] = ticket;
+            });
+            
+            ticketsRef.set(ticketsObject)
+                .then(() => console.log('Данные сохранены в Firebase'))
+                .catch(error => {
+                    console.error('Ошибка сохранения:', error);
+                    showNotification('Ошибка сохранения данных', true);
+                });
+        }
+
+        // Сохранение лайков пользователя
+        function saveUserLikes() {
+            localStorage.setItem('userLikes', JSON.stringify(userLikes));
+        }
+
+        // Проверка, лайкал ли пользователь тикет
+        function hasUserLiked(ticketId) {
+            return userLikes[currentUser.name] && userLikes[currentUser.name].includes(ticketId);
+        }
+
+        // Добавление/удаление лайка пользователя
+        function toggleUserLike(ticketId) {
+            if (!userLikes[currentUser.name]) {
+                userLikes[currentUser.name] = [];
+            }
+            
+            const userLikesArray = userLikes[currentUser.name];
+            const likeIndex = userLikesArray.indexOf(ticketId);
+            
+            if (likeIndex === -1) {
+                // Добавляем лайк
+                userLikesArray.push(ticketId);
+            } else {
+                // Убираем лайк
+                userLikesArray.splice(likeIndex, 1);
+            }
+            
+            saveUserLikes();
+            return likeIndex === -1; // true если лайк добавлен, false если убран
+        }
+
+        // Удаление тикета (ТОЛЬКО для админов)
+        function deleteTicket(ticketId) {
+            if (!currentUser.isAdmin) {
+                showNotification('Только администраторы могут удалять тикеты', true);
+                return;
+            }
+
+            if (!confirm('Вы уверены, что хотите удалить этот тикет?')) {
+                return;
+            }
+
+            // Удаляем из локального массива
+            tickets = tickets.filter(ticket => ticket.id !== ticketId);
+            
+            // Сохраняем в Firebase
+            saveTicketsToFirebase();
+            
+            showNotification('Тикет удален');
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            initFirebaseSync();
+            updateUserInfo();
+            
+            // Проверка, если админ уже вошел
+            if (localStorage.getItem('adminLoggedIn') === 'true') {
+                currentUser.isAdmin = true;
+                document.body.classList.add('admin-mode');
+            }
+
+            // Обработчик скролла для изменения хедера
+            window.addEventListener('scroll', handleScroll);
+            
+            // Плавающая кнопка создания тикета
+            document.getElementById('new-ticket-float').addEventListener('click', function() {
+                document.getElementById('new-ticket-btn').click();
+            });
+            
+            // Кнопка прокрутки наверх
+            document.getElementById('scroll-top').addEventListener('click', function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            
+            // Кнопка смены ника
+            document.getElementById('change-user-btn').addEventListener('click', function() {
+                const newNickname = prompt('Введите ваш новый ник:', currentUser.name);
+                if (newNickname && newNickname.trim() !== '') {
+                    currentUser.name = newNickname.trim();
+                    localStorage.setItem('userNickname', currentUser.name);
+                    updateUserInfo();
+                    showNotification('Ник успешно изменен!');
+                }
+            });
+        });
+
+        // Обновление информации о пользователе
+        function updateUserInfo() {
+            document.getElementById('user-nickname').textContent = currentUser.name;
+            document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+        }
+
+        // Обработка скролла
+        function handleScroll() {
+            const header = document.getElementById('main-header');
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            const scrollTopBtn = document.getElementById('scroll-top');
+            const body = document.body;
+            
+            if (scrollTop > 50) {
+                header.classList.add('scrolled');
+                body.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+                body.classList.remove('scrolled');
+            }
+            
+            if (scrollTop > 300) {
+                scrollTopBtn.style.display = 'flex';
+            } else {
+                scrollTopBtn.style.display = 'none';
+            }
+        }
+
+        // Модальное окно входа
+        document.getElementById('login-btn').addEventListener('click', function() {
+            document.getElementById('login-modal').classList.add('active');
+        });
+
+        document.getElementById('login-submit').addEventListener('click', function() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            
+            // ПРАВИЛЬНЫЕ ДАННЫЕ ДЛЯ ВХОДА АДМИНИСТРАТОРА
+            if (username === 'SIVER ADMIN' && password === 'odadetkietoadminsasat1') {
+                currentUser.isAdmin = true;
+                document.body.classList.add('admin-mode');
+                document.getElementById('login-modal').classList.remove('active');
+                showNotification('Вы успешно вошли как администратор');
+                localStorage.setItem('adminLoggedIn', 'true');
+                renderTickets(); // Перерисовываем для показа админских функций
+            } else {
+                showNotification('Неверный логин или пароль', true);
+            }
+        });
+
+        document.getElementById('admin-logout').addEventListener('click', function() {
+            currentUser.isAdmin = false;
+            document.body.classList.remove('admin-mode');
+            showNotification('Вы вышли из режима администратора');
+            localStorage.removeItem('adminLoggedIn');
+            renderTickets(); // Перерисовываем для скрытия админских функций
+        });
+
+        // Закрытие модального окна при клике вне его
+        document.getElementById('login-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+
+        // Показать уведомление
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.backgroundColor = isError ? '#ff3b30' : '#111111';
+            notification.classList.add('active');
+            
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+
+        // Открытие формы нового тикета
+        document.getElementById('new-ticket-btn').addEventListener('click', function() {
+            const form = document.getElementById('ticket-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            
+            if (form.style.display === 'block') {
+                form.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // Отправка формы нового тикета
+        document.getElementById('submit-ticket').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('ticket-title').value.trim();
+            const category = document.getElementById('ticket-category').value;
+            const content = document.getElementById('ticket-content').value.trim();
+
+            if (!title || !content) {
+                showNotification('Пожалуйста, заполните все поля', true);
+                return;
+            }
+
+            createNewTicket(title, content, category, currentUser.name);
+
+            this.reset();
+            document.getElementById('ticket-form').style.display = 'none';
+            showNotification('Ваш запрос успешно создан!');
+        });
+
+        // Рендеринг тикетов
+        function renderTickets() {
+            const ticketList = document.getElementById('ticket-list');
+            ticketList.innerHTML = '';
+            
+            if (tickets.length === 0) {
+                ticketList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>Пока нет ни одного запроса</h3>
+                        <p>Будьте первым, кто создаст запрос в поддержку!</p>
+                        <button class="btn btn-primary" onclick="document.getElementById('new-ticket-btn').click()" style="margin-top: 15px;">
+                            <i class="fas fa-plus"></i> Создать первый запрос
+                        </button>
+                    </div>
+                `;
+            } else {
+                tickets.forEach(ticket => {
+                    const ticketElement = createTicketElement(ticket);
+                    ticketList.appendChild(ticketElement);
+                });
+                
+                sortTicketsByPriority();
+            }
+            
+            filterTickets();
+        }
+
+        // Создание элемента тикета
+        function createTicketElement(ticket) {
+            const categoryText = getCategoryText(ticket.category);
+            const isUrgent = ticket.category === 'stuck' && ticket.status === 'open';
+            const hasLiked = hasUserLiked(ticket.id);
+            
+            const ticketElement = document.createElement('div');
+            // Для игроков - всегда белый фон, для админов - цветной в зависимости от приоритета
+            if (currentUser.isAdmin) {
+                ticketElement.className = `ticket ${ticket.pinned ? 'pinned' : ''} ${isUrgent ? 'urgent' : ''} priority-${ticket.priority}`;
+            } else {
+                ticketElement.className = `ticket ${ticket.pinned ? 'pinned' : ''}`;
+            }
+            ticketElement.dataset.category = ticket.category;
+            ticketElement.dataset.status = ticket.status;
+            ticketElement.dataset.author = ticket.author;
+            ticketElement.dataset.likes = ticket.likes || 0;
+            ticketElement.dataset.priority = ticket.priority;
+            ticketElement.dataset.id = ticket.id;
+            
+            let repliesHTML = '';
+            if (ticket.replies && ticket.replies.length > 0) {
+                repliesHTML = ticket.replies.map(reply => `
+                    <div class="admin-response">
+                        <p><strong>Ответ администрации:</strong></p>
+                        <p>${reply.content}</p>
+                        <div class="ticket-footer" style="margin-top: 10px; padding: 0; border: none;">
+                            <div class="ticket-author">
+                                <span class="user-badge badge-admin">${reply.isAdmin ? 'Админ' : 'Игрок'}</span>
+                                <span>${reply.author}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            let commentsHTML = '';
+            if (ticket.comments && ticket.comments.length > 0) {
+                commentsHTML = ticket.comments.map(comment => `
+                    <div class="comment">
+                        <p>${comment.content}</p>
+                        <div class="comment-author">
+                            <span class="user-badge badge-player">Игрок</span>
+                            <span>${comment.author}</span>
+                            <span>•</span>
+                            <span>${comment.date || 'Только что'}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            const urgentLabel = currentUser.isAdmin && isUrgent ? '<span class="urgent-label">Нужно решить сейчас!</span>' : '';
+            
+            // Определяем, какие кнопки действий показывать
+            let actionButtons = '';
+            
+            if (currentUser.isAdmin) {
+                // Кнопки для администраторов
+                actionButtons = `
+                    <button onclick="toggleReplyForm(this)">
+                        <i class="fas fa-reply"></i>
+                        Ответить
+                    </button>
+                    <button onclick="toggleCommentForm('${ticket.id}')">
+                        <i class="fas fa-comment"></i>
+                        Комментировать
+                    </button>
+                    <button onclick="likeTicket('${ticket.id}')" class="${hasLiked ? 'liked' : ''}">
+                        <i class="fas fa-thumbs-up"></i>
+                        <span class="like-count">${ticket.likes || 0}</span>
+                    </button>
+                    <button onclick="deleteTicket('${ticket.id}')" class="delete-btn" title="Удалить тикет">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+            } else {
+                // Кнопки для обычных игроков
+                actionButtons = `
+                    <button onclick="toggleCommentForm('${ticket.id}')">
+                        <i class="fas fa-comment"></i>
+                        Комментировать
+                    </button>
+                    <button onclick="likeTicket('${ticket.id}')" class="${hasLiked ? 'liked' : ''}">
+                        <i class="fas fa-thumbs-up"></i>
+                        <span class="like-count">${ticket.likes || 0}</span>
+                    </button>
+                `;
+            }
+            
+            // Элементы управления для админов (приоритет и закрепление)
+            let adminControls = '';
+            if (currentUser.isAdmin) {
+                adminControls = `
+                    <div class="ticket-controls admin-only">
+                        <select class="priority-select" onchange="setTicketPriority('${ticket.id}', this.value)">
+                            <option value="low" ${ticket.priority === 'low' ? 'selected' : ''}>Низкий приоритет</option>
+                            <option value="medium" ${ticket.priority === 'medium' ? 'selected' : ''}>Средний приоритет</option>
+                            <option value="high" ${ticket.priority === 'high' ? 'selected' : ''}>Высокий приоритет</option>
+                            <option value="critical" ${ticket.priority === 'critical' ? 'selected' : ''}>Критичный приоритет</option>
+                        </select>
+                        <button class="pin-btn ${ticket.pinned ? 'pinned' : ''}" onclick="togglePinTicket('${ticket.id}')">
+                            <i class="fas fa-thumbtack"></i>
+                            ${ticket.pinned ? 'Открепить' : 'Закрепить'}
+                        </button>
+                        <button class="delete-btn" onclick="deleteTicket('${ticket.id}')">
+                            <i class="fas fa-trash"></i>
+                            Удалить
+                        </button>
+                    </div>
+                `;
+            }
+            
+            // Для обычных игроков не показываем индикатор приоритета
+            const priorityIndicator = currentUser.isAdmin ? `<span class="priority-indicator">${getPriorityText(ticket.priority)}</span>` : '';
+            
+            ticketElement.innerHTML = `
+                <div class="ticket-header">
+                    <h3 class="ticket-title">
+                        ${ticket.title} 
+                        ${ticket.pinned ? '<span class="pinned-label">Закреплено</span>' : ''} 
+                        ${urgentLabel}
+                        ${priorityIndicator}
+                    </h3>
+                    <div class="ticket-meta">
+                        <span class="ticket-status status-${ticket.status}">${getStatusText(ticket.status)}</span>
+                        <span class="ticket-category">${categoryText}</span>
+                    </div>
+                </div>
+                <div class="ticket-content">
+                    <p>${ticket.content}</p>
+                    ${repliesHTML}
+                    ${commentsHTML}
+                    ${adminControls}
+                </div>
+                <div class="ticket-footer">
+                    <div class="ticket-author">
+                        <span class="user-badge badge-player">Игрок</span>
+                        <span>${ticket.author}</span>
+                    </div>
+                    <div class="ticket-actions">
+                        ${actionButtons}
+                    </div>
+                </div>
+                <div class="reply-form admin-only">
+                    <textarea class="reply-input" placeholder="Напишите ответ..."></textarea>
+                    <div class="admin-controls">
+                        <select class="status-select">
+                            <option value="open">Открыт</option>
+                            <option value="answered">Отвечен</option>
+                            <option value="closed">Закрыт</option>
+                        </select>
+                        <button class="reply-submit" onclick="submitReply('${ticket.id}', this)">Отправить</button>
+                    </div>
+                </div>
+                <div class="comment-form">
+                    <textarea class="comment-input" placeholder="Напишите комментарий..."></textarea>
+                    <button class="comment-submit" onclick="submitComment('${ticket.id}', this)">Отправить комментарий</button>
+                </div>
+            `;
+            
+            return ticketElement;
+        }
+
+        // Получение текста статуса
+        function getStatusText(status) {
+            switch (status) {
+                case 'open': return 'Открыт';
+                case 'answered': return 'Отвечен';
+                case 'closed': return 'Закрыт';
+                default: return 'Открыт';
+            }
+        }
+
+        // Получение текста категории
+        function getCategoryText(category) {
+            switch (category) {
+                case 'technical': return 'Техническая';
+                case 'lore': return 'Лорная';
+                case 'mods': return 'Проблема с модами';
+                case 'cooperation': return 'Сотрудничество';
+                case 'origin': return 'Проблемы с ориджином';
+                case 'stuck': return 'Застрял';
+                case 'other': return 'Другое';
+                default: return 'Другое';
+            }
+        }
+
+        // Получение текста приоритета
+        function getPriorityText(priority) {
+            switch (priority) {
+                case 'low': return 'Низкий';
+                case 'medium': return 'Средний';
+                case 'high': return 'Высокий';
+                case 'critical': return 'Критичный';
+                default: return 'Средний';
+            }
+        }
+
+        // Создание нового тикета
+        function createNewTicket(title, content, category, author) {
+            const newTicket = {
+                id: Date.now().toString(),
+                title,
+                content,
+                category,
+                status: 'open',
+                author,
+                likes: 0,
+                priority: 'medium',
+                pinned: false,
+                replies: [],
+                comments: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            // Добавляем новый тикет в массив и сохраняем в Firebase
+            tickets.unshift(newTicket);
+            saveTicketsToFirebase();
+        }
+
+        // Установка приоритета тикета
+        function setTicketPriority(ticketId, priority) {
+            if (!currentUser.isAdmin) return;
+            
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                ticket.priority = priority;
+                saveTicketsToFirebase();
+                showNotification('Приоритет тикета изменен');
+            }
+        }
+
+        // Закрепление/открепление тикета
+        function togglePinTicket(ticketId) {
+            if (!currentUser.isAdmin) return;
+            
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                ticket.pinned = !ticket.pinned;
+                saveTicketsToFirebase();
+                showNotification(ticket.pinned ? 'Тикет закреплен' : 'Тикет откреплен');
+            }
+        }
+
+        // Лайк тикета (можно ставить и убирать только один раз)
+        function likeTicket(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                const wasLiked = toggleUserLike(ticketId);
+                
+                if (wasLiked) {
+                    // Добавляем лайк
+                    if (!ticket.likes) ticket.likes = 0;
+                    ticket.likes++;
+                    showNotification('Лайк добавлен!');
+                } else {
+                    // Убираем лайк
+                    if (ticket.likes > 0) ticket.likes--;
+                    showNotification('Лайк убран');
+                }
+                
+                saveTicketsToFirebase();
+            }
+        }
+
+        // Сортировка тикетов по приоритету и закреплению
+        function sortTicketsByPriority() {
+            const ticketList = document.getElementById('ticket-list');
+            const ticketElements = Array.from(ticketList.children);
+            
+            const priorityOrder = {
+                'critical': 0,
+                'high': 1,
+                'medium': 2,
+                'low': 3
+            };
+            
+            ticketElements.sort((a, b) => {
+                const aPinned = a.classList.contains('pinned');
+                const bPinned = b.classList.contains('pinned');
+                
+                if (aPinned && !bPinned) return -1;
+                if (!aPinned && bPinned) return 1;
+                
+                if (currentUser.isAdmin) {
+                    const aPriority = a.dataset.priority;
+                    const bPriority = b.dataset.priority;
+                    
+                    if (priorityOrder[aPriority] < priorityOrder[bPriority]) return -1;
+                    if (priorityOrder[aPriority] > priorityOrder[bPriority]) return 1;
+                    
+                    const aUrgent = a.classList.contains('urgent');
+                    const bUrgent = b.classList.contains('urgent');
+                    
+                    if (aUrgent && !bUrgent) return -1;
+                    if (!aUrgent && bUrgent) return 1;
+                }
+                
+                const aLikes = parseInt(a.dataset.likes);
+                const bLikes = parseInt(b.dataset.likes);
+                return bLikes - aLikes;
+            });
+            
+            ticketElements.forEach(ticket => {
+                ticketList.appendChild(ticket);
+            });
+        }
+
+        // Открытие/закрытие формы ответа
+        function toggleReplyForm(button) {
+            if (!currentUser.isAdmin) return;
+            
+            const ticket = button.closest('.ticket');
+            const replyForm = ticket.querySelector('.reply-form');
+            
+            replyForm.classList.toggle('active');
+            
+            if (replyForm.classList.contains('active')) {
+                replyForm.querySelector('textarea').focus();
+            }
+        }
+
+        // Открытие/закрытие формы комментария
+        function toggleCommentForm(ticketId) {
+            const ticketElement = document.querySelector(`.ticket[data-id="${ticketId}"]`);
+            const commentForm = ticketElement.querySelector('.comment-form');
+            
+            commentForm.classList.toggle('active');
+            
+            if (commentForm.classList.contains('active')) {
+                commentForm.querySelector('textarea').focus();
+            }
+        }
+
+        // Отправка ответа
+        function submitReply(ticketId, button) {
+            if (!currentUser.isAdmin) return;
+            
+            const replyForm = button.closest('.reply-form');
+            const textarea = replyForm.querySelector('textarea');
+            const responseText = textarea.value.trim();
+            const statusSelect = replyForm.querySelector('.status-select');
+            const status = statusSelect.value;
+            
+            if (!responseText) {
+                showNotification('Пожалуйста, введите ответ', true);
+                return;
+            }
+            
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                ticket.status = status;
+                
+                if (!ticket.replies) ticket.replies = [];
+                ticket.replies.push({
+                    author: currentUser.name || 'Администратор',
+                    content: responseText,
+                    isAdmin: true,
+                    date: new Date().toISOString()
+                });
+                
+                saveTicketsToFirebase();
+                showNotification('Ответ успешно добавлен');
+            }
+        }
+
+        // Отправка комментария
+        function submitComment(ticketId, button) {
+            if (!currentUser.name || currentUser.name === 'Неизвестный игрок') {
+                showNotification('Пожалуйста, установите ваш ник в профиле', true);
+                return;
+            }
+            
+            const ticketElement = document.querySelector(`.ticket[data-id="${ticketId}"]`);
+            const commentForm = ticketElement.querySelector('.comment-form');
+            const textarea = commentForm.querySelector('textarea');
+            const commentText = textarea.value.trim();
+            
+            if (!commentText) {
+                showNotification('Пожалуйста, введите комментарий', true);
+                return;
+            }
+            
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                if (!ticket.comments) ticket.comments = [];
+                
+                ticket.comments.push({
+                    author: currentUser.name,
+                    content: commentText,
+                    date: new Date().toLocaleString('ru-RU')
+                });
+                
+                saveTicketsToFirebase();
+                showNotification('Комментарий добавлен');
+            }
+        }
+
+        // Фильтрация тикетов
+        document.querySelectorAll('.filter-options input').forEach(input => {
+            input.addEventListener('change', filterTickets);
+        });
+
+        function filterTickets() {
+            const statusFilters = Array.from(document.querySelectorAll('input[name="filter"]:checked')).map(i => i.value);
+            const categoryFilters = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(i => i.value);
+            const searchText = document.getElementById('search-input').value.toLowerCase();
+            const activeTab = document.querySelector('.tab.active').dataset.tab;
+            
+            document.querySelectorAll('.ticket').forEach(ticket => {
+                const status = ticket.dataset.status;
+                const category = ticket.dataset.category;
+                const author = ticket.dataset.author;
+                const title = ticket.querySelector('.ticket-title').textContent.toLowerCase();
+                const content = ticket.querySelector('.ticket-content').textContent.toLowerCase();
+                const isPinned = ticket.classList.contains('pinned');
+                const isUrgent = ticket.classList.contains('urgent');
+                
+                const statusMatch = statusFilters.includes(status) || (isPinned && statusFilters.includes('pinned')) || (isUrgent && statusFilters.includes('active'));
+                const categoryMatch = categoryFilters.includes(category);
+                const searchMatch = searchText === '' || title.includes(searchText) || content.includes(searchText);
+                const tabMatch = activeTab === 'all' || (activeTab === 'my' && author === currentUser.name) || (activeTab === 'admin' && currentUser.isAdmin);
+                
+                ticket.style.display = (statusMatch && categoryMatch && searchMatch && tabMatch) ? 'block' : 'none';
+            });
+        }
+
+        // Поиск
+        document.getElementById('search-input').addEventListener('input', filterTickets);
+        document.getElementById('search-btn').addEventListener('click', filterTickets);
+
+        // Переключение вкладок
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                filterTickets();
+            });
+        });
+    </script>
+</body>
+</html>
