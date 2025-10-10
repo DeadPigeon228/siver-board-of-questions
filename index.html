@@ -1443,6 +1443,11 @@
 </head>
 
 <body>
+    <!-- Аудио для уведомления -->
+    <audio id="notification-sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-positive-notification-951.mp3" type="audio/mpeg">
+    </audio>
+
     <div class="stars-overlay"></div>
     
     <header id="main-header">
@@ -1523,6 +1528,22 @@
                             <label class="filter-option">
                                 <input type="checkbox" name="filter" value="resolved"> Решённые тикеты
                             </label>
+                            <!-- ДОБАВЛЕНЫ ВСЕ ПУНКТЫ ДЛЯ АДМИНОВ -->
+                            <label class="filter-option">
+                                <input type="checkbox" name="filter" value="urgent" checked> Срочные
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" name="filter" value="high-priority" checked> Высокий приоритет
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" name="filter" value="medium-priority" checked> Средний приоритет
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" name="filter" value="low-priority" checked> Низкий приоритет
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" name="filter" value="critical" checked> Критичные
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -1533,10 +1554,19 @@
                         <label class="filter-option player-only">
                             <input type="checkbox" name="category" value="technical" checked> Техническая
                         </label>
+                        <label class="filter-option admin-only">
+                            <input type="checkbox" name="category" value="technical" checked> Техническая
+                        </label>
                         <label class="filter-option player-only">
                             <input type="checkbox" name="category" value="lore" checked> Лорная
                         </label>
+                        <label class="filter-option admin-only">
+                            <input type="checkbox" name="category" value="lore" checked> Лорная
+                        </label>
                         <label class="filter-option player-only">
+                            <input type="checkbox" name="category" value="mods" checked> Проблема с модами
+                        </label>
+                        <label class="filter-option admin-only">
                             <input type="checkbox" name="category" value="mods" checked> Проблема с модами
                         </label>
                         <label class="filter-option">
@@ -1545,10 +1575,19 @@
                         <label class="filter-option player-only">
                             <input type="checkbox" name="category" value="origin" checked> Проблемы с ориджином
                         </label>
+                        <label class="filter-option admin-only">
+                            <input type="checkbox" name="category" value="origin" checked> Проблемы с ориджином
+                        </label>
                         <label class="filter-option player-only">
                             <input type="checkbox" name="category" value="stuck" checked> Застрял
                         </label>
+                        <label class="filter-option admin-only">
+                            <input type="checkbox" name="category" value="stuck" checked> Застрял
+                        </label>
                         <label class="filter-option player-only">
+                            <input type="checkbox" name="category" value="artifacts" checked> Артефакты
+                        </label>
+                        <label class="filter-option admin-only">
                             <input type="checkbox" name="category" value="artifacts" checked> Артефакты
                         </label>
                         <label class="filter-option">
@@ -1561,6 +1600,9 @@
                     <i class="fas fa-plus"></i> Новый запрос
                 </button>
                 <button class="btn btn-primary stranger-only" id="new-ticket-btn-stranger" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-plus"></i> Новый запрос
+                </button>
+                <button class="btn btn-primary admin-only" id="new-ticket-btn-admin" style="width: 100%; margin-top: 20px;">
                     <i class="fas fa-plus"></i> Новый запрос
                 </button>
             </aside>
@@ -1623,6 +1665,34 @@
                         <div class="form-group">
                             <label for="ticket-content-stranger">Описание</label>
                             <textarea id="ticket-content-stranger" placeholder="Подробно опишите вашу проблему или вопрос" required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">Отправить</button>
+                    </form>
+                </div>
+
+                <div class="new-ticket-form admin-only" id="ticket-form-admin" style="display: none;">
+                    <h3><i class="fas fa-ticket-alt"></i> Новый запрос</h3>
+                    <form id="submit-ticket-admin">
+                        <div class="form-group">
+                            <label for="ticket-title-admin">Тема</label>
+                            <input type="text" id="ticket-title-admin" placeholder="Кратко опишите проблему" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-category-admin">Категория</label>
+                            <select id="ticket-category-admin">
+                                <option value="technical">Техническая</option>
+                                <option value="lore">Лорная</option>
+                                <option value="mods">Проблема с модами</option>
+                                <option value="cooperation">Сотрудничество</option>
+                                <option value="origin">Проблемы с ориджином</option>
+                                <option value="stuck">Застрял</option>
+                                <option value="artifacts">Артефакты</option>
+                                <option value="other">Другое</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-content-admin">Описание</label>
+                            <textarea id="ticket-content-admin" placeholder="Подробно опишите вашу проблему или вопрос" required></textarea>
                         </div>
                         <button type="submit" class="submit-btn">Отправить</button>
                     </form>
@@ -1755,8 +1825,19 @@
                 localStorage.setItem('userNotifications', JSON.stringify(userNotifications));
                 
                 showNotificationBell(userNotifications.filter(n => !n.read).length);
-                playNotificationSound();
+                playNotificationSound(); // ВОСПРОИЗВОДИМ ЗВУК УВЕДОМЛЕНИЯ
                 showNotification(`Новый ответ на ваш тикет: "${ticket.title}"`);
+            }
+        }
+
+        // Воспроизведение звука уведомления
+        function playNotificationSound() {
+            const notificationSound = document.getElementById('notification-sound');
+            if (notificationSound) {
+                notificationSound.currentTime = 0;
+                notificationSound.play().catch(e => {
+                    console.log("Не удалось воспроизвести звук уведомления:", e);
+                });
             }
         }
 
@@ -1777,34 +1858,6 @@
             } else {
                 bell.classList.remove('has-notifications');
                 bell.innerHTML = '<i class="fas fa-bell"></i>';
-            }
-        }
-
-        // Воспроизвести звук уведомления
-        function playNotificationSound() {
-            try {
-                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                // Мягкий звук колокольчика
-                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-                oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
-                oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.2);
-                oscillator.type = 'sine';
-                
-                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
-                gainNode.gain.linearRampToValueAtTime(0.1, audioContext.currentTime + 0.1);
-                gainNode.gain.linearRampToValueAtTime(0.05, audioContext.currentTime + 0.2);
-                gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.5);
-                
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + 0.5);
-            } catch (error) {
-                console.log('Аудио не поддерживается');
             }
         }
 
@@ -1854,8 +1907,13 @@
             return likeIndex === -1;
         }
 
-        // Проверка кулдауна
+        // Проверка кулдауна (ДЛЯ АДМИНОВ НЕТ КУЛДАУНА)
         function checkCooldown(actionType) {
+            // Админы не имеют кулдауна
+            if (currentUser.isAdmin) {
+                return null;
+            }
+
             const now = Date.now();
             const cooldowns = {
                 'ticket': currentUser.role === 'player' ? 15 * 60 * 1000 : 60 * 60 * 1000,
@@ -1872,10 +1930,12 @@
             return null;
         }
 
-        // Обновление времени последнего действия
+        // Обновление времени последнего действия (НЕ ДЛЯ АДМИНОВ)
         function updateLastAction(actionType) {
-            lastActions[actionType] = Date.now();
-            localStorage.setItem('lastActions', JSON.stringify(lastActions));
+            if (!currentUser.isAdmin) {
+                lastActions[actionType] = Date.now();
+                localStorage.setItem('lastActions', JSON.stringify(lastActions));
+            }
         }
 
         // Удаление тикета (ТОЛЬКО для админов)
@@ -1967,6 +2027,8 @@
                     document.getElementById('new-ticket-btn').click();
                 } else if (currentUser.isStranger) {
                     document.getElementById('new-ticket-btn-stranger').click();
+                } else if (currentUser.isAdmin) {
+                    document.getElementById('new-ticket-btn-admin').click();
                 }
             });
             
@@ -2080,7 +2142,7 @@
                 }
             });
 
-            // Открытие формы нового тикета
+            // Открытие формы нового тикета для игроков
             document.getElementById('new-ticket-btn').addEventListener('click', function() {
                 if (currentUser.name === 'Неизвестный игрок') {
                     showNotification('Пожалуйста, сначала установите ваш ник', true);
@@ -2101,6 +2163,7 @@
                 }
             });
 
+            // Открытие формы нового тикета для незнакомцев
             document.getElementById('new-ticket-btn-stranger').addEventListener('click', function() {
                 if (currentUser.name === 'Неизвестный игрок') {
                     showNotification('Пожалуйста, сначала установите ваш ник', true);
@@ -2121,7 +2184,23 @@
                 }
             });
 
-            // Отправка формы нового тикета
+            // Открытие формы нового тикета для админов
+            document.getElementById('new-ticket-btn-admin').addEventListener('click', function() {
+                if (currentUser.name === 'Неизвестный игрок') {
+                    showNotification('Пожалуйста, сначала установите ваш ник', true);
+                    return;
+                }
+                
+                // Админы не имеют кулдауна
+                const form = document.getElementById('ticket-form-admin');
+                form.style.display = form.style.display === 'none' ? 'block' : 'none';
+                
+                if (form.style.display === 'block') {
+                    form.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+
+            // Отправка формы нового тикета для игроков
             document.getElementById('submit-ticket').addEventListener('submit', function(e) {
                 e.preventDefault();
 
@@ -2153,6 +2232,7 @@
                 updateLastAction('ticket');
             });
 
+            // Отправка формы нового тикета для незнакомцев
             document.getElementById('submit-ticket-stranger').addEventListener('submit', function(e) {
                 e.preventDefault();
 
@@ -2182,6 +2262,33 @@
                 document.getElementById('ticket-form-stranger').style.display = 'none';
                 showNotification('Ваш запрос успешно создан!');
                 updateLastAction('ticket');
+            });
+
+            // Отправка формы нового тикета для админов
+            document.getElementById('submit-ticket-admin').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (currentUser.name === 'Неизвестный игрок') {
+                    showNotification('Пожалуйста, сначала установите ваш ник', true);
+                    return;
+                }
+
+                const title = document.getElementById('ticket-title-admin').value.trim();
+                const category = document.getElementById('ticket-category-admin').value;
+                const content = document.getElementById('ticket-content-admin').value.trim();
+
+                if (!title || !content) {
+                    showNotification('Пожалуйста, заполните все поля', true);
+                    return;
+                }
+
+                // Админы не имеют кулдауна
+                createNewTicket(title, content, category, currentUser.name);
+
+                this.reset();
+                document.getElementById('ticket-form-admin').style.display = 'none';
+                showNotification('Ваш запрос успешно создан!');
+                // Админы не обновляют время последнего действия
             });
 
             // Поиск
@@ -2283,7 +2390,7 @@
                         <h3>Пока нет ни одного запроса</h3>
                         <p>Будьте первым, кто создаст запрос в поддержку!</p>
                         ${currentUser.name !== 'Неизвестный игрок' ? 
-                            `<button class="btn btn-primary" onclick="document.getElementById('${currentUser.isPlayer ? 'new-ticket-btn' : 'new-ticket-btn-stranger'}').click()" style="margin-top: 15px;">
+                            `<button class="btn btn-primary" onclick="document.getElementById('${currentUser.isPlayer ? 'new-ticket-btn' : currentUser.isAdmin ? 'new-ticket-btn-admin' : 'new-ticket-btn-stranger'}').click()" style="margin-top: 15px;">
                                 <i class="fas fa-plus"></i> Создать первый запрос
                             </button>` : 
                             `<button class="btn btn-primary" onclick="document.getElementById('change-user-btn').click()" style="margin-top: 15px;">
@@ -2842,8 +2949,18 @@
                 const content = ticket.querySelector('.ticket-content').textContent.toLowerCase();
                 const isPinned = ticket.classList.contains('pinned');
                 const isUrgent = ticket.classList.contains('urgent');
+                const priority = ticket.dataset.priority;
                 
-                const statusMatch = statusFilters.includes(status) || (isPinned && statusFilters.includes('pinned')) || (isUrgent && statusFilters.includes('active'));
+                const statusMatch = statusFilters.includes(status) || 
+                                  (isPinned && statusFilters.includes('pinned')) || 
+                                  (isUrgent && statusFilters.includes('active')) ||
+                                  (currentUser.isAdmin && statusFilters.includes('resolved') && status === 'closed') ||
+                                  (currentUser.isAdmin && statusFilters.includes('urgent') && isUrgent) ||
+                                  (currentUser.isAdmin && statusFilters.includes('high-priority') && priority === 'high') ||
+                                  (currentUser.isAdmin && statusFilters.includes('medium-priority') && priority === 'medium') ||
+                                  (currentUser.isAdmin && statusFilters.includes('low-priority') && priority === 'low') ||
+                                  (currentUser.isAdmin && statusFilters.includes('critical') && priority === 'critical');
+                
                 const categoryMatch = categoryFilters.includes(category);
                 const searchMatch = searchText === '' || title.includes(searchText) || content.includes(searchText);
                 const tabMatch = activeTab === 'all' || (activeTab === 'my' && author === currentUser.name);
