@@ -33,7 +33,7 @@
         }
 
         body {
-            background-image: url('https://sun9-28.userapi.com/s/v1/if2/cimy5xPs-Zn6xwYMuay7FyX1wl6HddZUlPBP2JzAKgVp6z4ZGwTOWh_z2kYyqhTI-OKrvUIhOdzDpugZLjLo_Hfd.jpg?quality=95&as=32x21,48x31,72x47,108x70,160x104,240x156,360x234,480x312,540x351,640x416,720x468,1080x702,1280x832,1440x937,2560x1665&from=bu&u=bZV_z_CIgSqzPkEYSQUSq85o9YFKxbmeG5gflQiq8xo&cs=2560x0');
+            background-image: url('https://sun9-28.userapi.com/s/v1/if2/cimy5xPs-Zn6xwYMuay7FyX1wl6HddZUlPBP2JzAKgVp6z4ZGwTOWh_z2kYyqhTI-OKrvUIhOdzDpugZLjLo_Hfd.jpg?quality=95&as=32x21,48x31,72x47,108x70,160x104,240x156,360x234,480x312,540x351,640x416,720x468,1080x702,1280x832,1440x937,2560x1665&from=bu&cs=2560x0');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
@@ -732,11 +732,18 @@
         }
 
         .badge-player {
-            background-color: #e0e0e0;
+            background-color: #b33281dc;
+            color: white;
+        }
+
+        .badge-stranger {
+            background-color: #a0a0a0e8;
+            color: white;
         }
 
         .badge-admin {
-            background-color: #d0d0d0;
+            background-color: #a02727e0;
+            color: white;
         }
 
         .ticket-actions {
@@ -956,6 +963,27 @@
         }
 
         .admin-mode .user-only {
+            display: none;
+        }
+
+        .player-only {
+            display: none;
+        }
+
+        .player-mode .player-only {
+            display: block;
+        }
+
+        .player-mode .stranger-only {
+            display: none;
+        }
+
+        .stranger-only {
+            display: block;
+        }
+
+        .player-mode .stranger-only,
+        .admin-mode .stranger-only {
             display: none;
         }
 
@@ -1195,15 +1223,97 @@
             background-color: var(--dark);
         }
 
-        @keyframes slideInRight {
-            from {
-                opacity: 0;
-                transform: translateX(100px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
+        .notification-bell {
+            position: fixed;
+            bottom: 100px;
+            left: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #494949;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            z-index: 99;
+            transition: all 0.3s ease;
+        }
+
+        .notification-bell:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .notification-bell.has-notifications {
+            background-color: #ff3b30;
+            animation: bellRing 0.5s ease-in-out 3;
+        }
+
+        .notification-bell .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ff3b30;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(15deg); }
+            75% { transform: rotate(-15deg); }
+        }
+
+        .sync-status {
+            position: fixed;
+            bottom: 20px;
+            left: 80px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            background-color: var(--dark);
+            color: white;
+            z-index: 99;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .sync-status.connected {
+            background-color: #2c2c2c;
+        }
+
+        .sync-status.syncing {
+            background-color: #ff9500;
+        }
+
+        .sync-status.error {
+            background-color: #ff3b30;
+        }
+
+        .sync-status .fa-sync-alt {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .cooldown-timer {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 5px;
         }
 
         @media (max-width: 768px) {
@@ -1251,46 +1361,83 @@
                 height: 50px;
             }
 
-            .scroll-top {
+            .notification-bell {
                 bottom: 80px;
+                left: 20px;
+                width: 50px;
+                height: 50px;
+            }
+
+            .scroll-top {
+                bottom: 140px;
             }
         }
 
-        .sync-status {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            padding: 8px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            background-color: var(--dark);
-            color: white;
-            z-index: 99;
+        /* СТИЛИ ДЛЯ КОММЕНТАРИЕВ КАК В ВК */
+        .ticket-discussion {
+            margin: 20px 0;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 12px;
+            border: 1px solid var(--light-gray);
+        }
+
+        .discussion-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--dark);
             display: flex;
             align-items: center;
-            gap: 6px;
-            transition: all 0.3s ease;
+            gap: 8px;
         }
 
-        .sync-status.connected {
-            background-color: #1a1a1a;
+        .discussion-item {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--light-gray);
         }
 
-        .sync-status.syncing {
-            background-color: #1a1a1a;
+        .discussion-item:last-child {
+            margin-bottom: 0;
         }
 
-        .sync-status.error {
-            background-color: #ff3b30;
+        .discussion-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
         }
 
-        .sync-status .fa-sync-alt {
-            animation: spin 1s linear infinite;
+        .discussion-author {
+            font-weight: 600;
+            font-size: 14px;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .discussion-time {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .discussion-content {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--dark);
+        }
+
+        .discussion-reply {
+            margin-left: 20px;
+            border-left: 3px solid var(--light-gray);
+            padding-left: 15px;
+            margin-top: 10px;
+        }
+
+        .discussion-comment {
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 6px;
         }
     </style>
 </head>
@@ -1305,15 +1452,16 @@
                 <span>Игровая Поддержка SIVERSTAL SMP</span>
             </div>
             <div class="auth-buttons">
-                <button class="btn btn-outline" id="login-btn">Вход для админов</button>
+                <button class="btn btn-outline" id="login-btn">Вход</button>
                 <button class="btn btn-primary admin-only" id="admin-logout">Выйти</button>
+                <button class="btn btn-primary player-only" id="player-logout">Выйти</button>
             </div>
         </div>
     </header>
 
     <div class="login-modal" id="login-modal">
         <div class="login-form">
-            <h2>Вход для администратора</h2>
+            <h2>Вход в систему</h2>
             <div class="form-group">
                 <label for="login-username">Логин</label>
                 <input type="text" id="login-username" placeholder="Введите логин">
@@ -1323,6 +1471,9 @@
                 <input type="password" id="login-password" placeholder="Введите пароль">
             </div>
             <button class="submit-btn" id="login-submit">Войти</button>
+            <div style="margin-top: 15px; text-align: center;">
+                <p style="font-size: 12px; color: var(--gray);">Или <a href="#" style="color: var(--primary);" id="continue-as-stranger">продолжить как незнакомец</a></p>
+            </div>
         </div>
     </div>
 
@@ -1333,11 +1484,16 @@
         <span>Синхронизация...</span>
     </div>
 
+    <div class="notification-bell" id="notification-bell" style="display: none;">
+        <i class="fas fa-bell"></i>
+    </div>
+
     <main class="container">
         <div class="user-info" id="user-info">
             <div class="user-avatar" id="user-avatar">?</div>
             <div class="user-details">
                 <div class="user-nickname" id="user-nickname">Неизвестный игрок</div>
+                <div class="user-status" id="user-status">Установите ник для взаимодействия</div>
             </div>
             <button class="change-user-btn" id="change-user-btn">
                 <i class="fas fa-edit"></i> Сменить ник
@@ -1374,23 +1530,26 @@
                 <div class="filter-section">
                     <h3 class="filter-title"><i class="fas fa-tag"></i> Категории</h3>
                     <div class="filter-options">
-                        <label class="filter-option">
+                        <label class="filter-option player-only">
                             <input type="checkbox" name="category" value="technical" checked> Техническая
                         </label>
-                        <label class="filter-option">
+                        <label class="filter-option player-only">
                             <input type="checkbox" name="category" value="lore" checked> Лорная
                         </label>
-                        <label class="filter-option">
+                        <label class="filter-option player-only">
                             <input type="checkbox" name="category" value="mods" checked> Проблема с модами
                         </label>
                         <label class="filter-option">
                             <input type="checkbox" name="category" value="cooperation" checked> Сотрудничество
                         </label>
-                        <label class="filter-option">
+                        <label class="filter-option player-only">
                             <input type="checkbox" name="category" value="origin" checked> Проблемы с ориджином
                         </label>
-                        <label class="filter-option">
+                        <label class="filter-option player-only">
                             <input type="checkbox" name="category" value="stuck" checked> Застрял
+                        </label>
+                        <label class="filter-option player-only">
+                            <input type="checkbox" name="category" value="artifacts" checked> Артефакты
                         </label>
                         <label class="filter-option">
                             <input type="checkbox" name="category" value="other" checked> Другое
@@ -1398,7 +1557,10 @@
                     </div>
                 </div>
 
-                <button class="btn btn-primary user-only" id="new-ticket-btn" style="width: 100%; margin-top: 20px;">
+                <button class="btn btn-primary player-only" id="new-ticket-btn" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-plus"></i> Новый запрос
+                </button>
+                <button class="btn btn-primary stranger-only" id="new-ticket-btn-stranger" style="width: 100%; margin-top: 20px;">
                     <i class="fas fa-plus"></i> Новый запрос
                 </button>
             </aside>
@@ -1407,7 +1569,6 @@
                 <div class="tabs">
                     <div class="tab active" data-tab="all">Все вопросы</div>
                     <div class="tab" data-tab="my">Мои запросы</div>
-                    <!-- Вкладка "Панель админа" удалена -->
                 </div>
 
                 <div class="search-bar">
@@ -1417,7 +1578,7 @@
                     </button>
                 </div>
 
-                <div class="new-ticket-form user-only" id="ticket-form" style="display: none;">
+                <div class="new-ticket-form player-only" id="ticket-form" style="display: none;">
                     <h3><i class="fas fa-ticket-alt"></i> Новый запрос</h3>
                     <form id="submit-ticket">
                         <div class="form-group">
@@ -1433,12 +1594,35 @@
                                 <option value="cooperation">Сотрудничество</option>
                                 <option value="origin">Проблемы с ориджином</option>
                                 <option value="stuck">Застрял</option>
+                                <option value="artifacts">Артефакты</option>
                                 <option value="other">Другое</option>
                             </select>
                         </div>
                         <div class="form-group">
                             <label for="ticket-content">Описание</label>
                             <textarea id="ticket-content" placeholder="Подробно опишите вашу проблему или вопрос" required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">Отправить</button>
+                    </form>
+                </div>
+
+                <div class="new-ticket-form stranger-only" id="ticket-form-stranger" style="display: none;">
+                    <h3><i class="fas fa-ticket-alt"></i> Новый запрос</h3>
+                    <form id="submit-ticket-stranger">
+                        <div class="form-group">
+                            <label for="ticket-title-stranger">Тема</label>
+                            <input type="text" id="ticket-title-stranger" placeholder="Кратко опишите проблему" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-category-stranger">Категория</label>
+                            <select id="ticket-category-stranger">
+                                <option value="cooperation">Сотрудничество</option>
+                                <option value="other">Другое</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ticket-content-stranger">Описание</label>
+                            <textarea id="ticket-content-stranger" placeholder="Подробно опишите вашу проблему или вопрос" required></textarea>
                         </div>
                         <button type="submit" class="submit-btn">Отправить</button>
                     </form>
@@ -1478,32 +1662,40 @@
         // Текущий пользователь
         let currentUser = {
             name: localStorage.getItem('userNickname') || 'Неизвестный игрок',
-            isAdmin: false
+            role: localStorage.getItem('userRole') || 'stranger',
+            isAdmin: false,
+            isPlayer: false,
+            isStranger: true
         };
 
-        // Все тикеты теперь хранятся только в Firebase
         let tickets = [];
-
-        // Хранилище лайков пользователя (только локально)
         let userLikes = JSON.parse(localStorage.getItem('userLikes')) || {};
+        let lastActions = JSON.parse(localStorage.getItem('lastActions')) || {
+            ticket: 0,
+            comment: 0,
+            lastNotificationCheck: 0
+        };
+
+        let userNotifications = JSON.parse(localStorage.getItem('userNotifications')) || [];
+        let lastTicketState = {}; // Для отслеживания изменений
 
         // Инициализация Firebase синхронизации
         function initFirebaseSync() {
             const ticketsRef = database.ref('tickets');
             const syncStatus = document.getElementById('sync-status');
             
-            // Обновляем статус синхронизации
             ticketsRef.on('value', (snapshot) => {
                 syncStatus.innerHTML = '<i class="fas fa-check"></i><span>Синхронизировано</span>';
                 syncStatus.className = 'sync-status connected';
                 
                 const firebaseTickets = snapshot.val();
                 if (firebaseTickets) {
-                    // Конвертируем объект в массив
                     const ticketsArray = Object.keys(firebaseTickets).map(key => {
                         return { id: key, ...firebaseTickets[key] };
                     });
                     
+                    // Проверяем изменения перед обновлением
+                    checkForTicketChanges(ticketsArray);
                     tickets = ticketsArray;
                     renderTickets();
                 } else {
@@ -1517,11 +1709,109 @@
             });
         }
 
+        // Проверка изменений в тикетах
+        function checkForTicketChanges(newTickets) {
+            if (currentUser.role === 'admin') return;
+
+            newTickets.forEach(newTicket => {
+                const oldTicket = tickets.find(t => t.id === newTicket.id);
+                
+                // Если это новый тикет или изменилось количество ответов
+                if (!oldTicket || 
+                    (newTicket.replies && oldTicket.replies && 
+                     newTicket.replies.length > oldTicket.replies.length)) {
+                    
+                    // Проверяем, является ли пользователь автором тикета
+                    if (newTicket.author === currentUser.name) {
+                        const newReplies = newTicket.replies ? newTicket.replies.length : 0;
+                        const oldReplies = oldTicket ? (oldTicket.replies ? oldTicket.replies.length : 0) : 0;
+                        
+                        if (newReplies > oldReplies) {
+                            showNewReplyNotification(newTicket);
+                        }
+                    }
+                }
+            });
+        }
+
+        // Показать уведомление о новом ответе
+        function showNewReplyNotification(ticket) {
+            const lastReply = ticket.replies[ticket.replies.length - 1];
+            const replyTime = new Date(lastReply.date || lastReply.createdAt).getTime();
+            
+            // Проверяем, было ли это уведомление уже показано
+            const alreadyNotified = userNotifications.some(notif => 
+                notif.ticketId === ticket.id && notif.replyTime === replyTime
+            );
+
+            if (!alreadyNotified) {
+                userNotifications.push({
+                    ticketId: ticket.id,
+                    replyTime: replyTime,
+                    message: `Новый ответ на ваш тикет: "${ticket.title}"`,
+                    read: false
+                });
+                
+                localStorage.setItem('userNotifications', JSON.stringify(userNotifications));
+                
+                showNotificationBell(userNotifications.filter(n => !n.read).length);
+                playNotificationSound();
+                showNotification(`Новый ответ на ваш тикет: "${ticket.title}"`);
+            }
+        }
+
+        // Показать колокольчик уведомлений
+        function showNotificationBell(count) {
+            const bell = document.getElementById('notification-bell');
+            
+            if (currentUser.role !== 'admin') {
+                bell.style.display = 'flex';
+            } else {
+                bell.style.display = 'none';
+                return;
+            }
+            
+            if (count > 0) {
+                bell.classList.add('has-notifications');
+                bell.innerHTML = `<i class="fas fa-bell"></i><div class="notification-count">${count}</div>`;
+            } else {
+                bell.classList.remove('has-notifications');
+                bell.innerHTML = '<i class="fas fa-bell"></i>';
+            }
+        }
+
+        // Воспроизвести звук уведомления
+        function playNotificationSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                // Мягкий звук колокольчика
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.2);
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0.1, audioContext.currentTime + 0.1);
+                gainNode.gain.linearRampToValueAtTime(0.05, audioContext.currentTime + 0.2);
+                gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (error) {
+                console.log('Аудио не поддерживается');
+            }
+        }
+
         // Функция сохранения в Firebase
         function saveTicketsToFirebase() {
             const ticketsRef = database.ref('tickets');
             
-            // Конвертируем массив в объект для Firebase
             const ticketsObject = {};
             tickets.forEach(ticket => {
                 ticketsObject[ticket.id] = ticket;
@@ -1555,15 +1845,37 @@
             const likeIndex = userLikesArray.indexOf(ticketId);
             
             if (likeIndex === -1) {
-                // Добавляем лайк
                 userLikesArray.push(ticketId);
             } else {
-                // Убираем лайк
                 userLikesArray.splice(likeIndex, 1);
             }
             
             saveUserLikes();
-            return likeIndex === -1; // true если лайк добавлен, false если убран
+            return likeIndex === -1;
+        }
+
+        // Проверка кулдауна
+        function checkCooldown(actionType) {
+            const now = Date.now();
+            const cooldowns = {
+                'ticket': currentUser.role === 'player' ? 15 * 60 * 1000 : 60 * 60 * 1000,
+                'comment': currentUser.role === 'stranger' ? 5 * 60 * 1000 : 60 * 1000
+            };
+
+            if (lastActions[actionType] && (now - lastActions[actionType]) < cooldowns[actionType]) {
+                const remaining = Math.ceil((cooldowns[actionType] - (now - lastActions[actionType])) / 1000);
+                const minutes = Math.floor(remaining / 60);
+                const seconds = remaining % 60;
+                return `Подождите ${minutes}:${seconds.toString().padStart(2, '0')} перед следующим действием`;
+            }
+            
+            return null;
+        }
+
+        // Обновление времени последнего действия
+        function updateLastAction(actionType) {
+            lastActions[actionType] = Date.now();
+            localStorage.setItem('lastActions', JSON.stringify(lastActions));
         }
 
         // Удаление тикета (ТОЛЬКО для админов)
@@ -1577,13 +1889,46 @@
                 return;
             }
 
-            // Удаляем из локального массива
             tickets = tickets.filter(ticket => ticket.id !== ticketId);
-            
-            // Сохраняем в Firebase
             saveTicketsToFirebase();
-            
             showNotification('Тикет удален');
+        }
+
+        // Функция для получения времени из сообщения
+        function getMessageTime(message) {
+            if (message.date) {
+                return new Date(message.date).getTime();
+            }
+            if (message.createdAt) {
+                return new Date(message.createdAt).getTime();
+            }
+            return Date.now();
+        }
+
+        // Функция форматирования времени сообщения
+        function formatMessageTime(timestamp) {
+            if (!timestamp) return 'Только что';
+            
+            try {
+                const date = new Date(timestamp);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffMins = Math.floor(diffMs / 60000);
+                const diffHours = Math.floor(diffMs / 3600000);
+                
+                if (diffMins < 1) return 'Только что';
+                if (diffMins < 60) return `${diffMins} мин назад`;
+                if (diffHours < 24) return `${diffHours} ч назад`;
+                
+                return date.toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return 'Только что';
+            }
         }
 
         // Инициализация
@@ -1591,18 +1936,38 @@
             initFirebaseSync();
             updateUserInfo();
             
-            // Проверка, если админ уже вошел
+            // Загружаем уведомления и показываем колокольчик
+            const unreadNotifications = userNotifications.filter(n => !n.read).length;
+            if (unreadNotifications > 0) {
+                showNotificationBell(unreadNotifications);
+            }
+            
+            // Проверка роли пользователя
             if (localStorage.getItem('adminLoggedIn') === 'true') {
+                currentUser.role = 'admin';
                 currentUser.isAdmin = true;
                 document.body.classList.add('admin-mode');
+            } else if (localStorage.getItem('playerLoggedIn') === 'true') {
+                currentUser.role = 'player';
+                currentUser.isPlayer = true;
+                currentUser.isStranger = false;
+                document.body.classList.add('player-mode');
+            } else {
+                currentUser.role = 'stranger';
+                currentUser.isStranger = true;
+                document.body.classList.add('stranger-mode');
             }
 
-            // Обработчик скролла для изменения хедера
+            // Обработчик скролла
             window.addEventListener('scroll', handleScroll);
             
             // Плавающая кнопка создания тикета
             document.getElementById('new-ticket-float').addEventListener('click', function() {
-                document.getElementById('new-ticket-btn').click();
+                if (currentUser.isPlayer) {
+                    document.getElementById('new-ticket-btn').click();
+                } else if (currentUser.isStranger) {
+                    document.getElementById('new-ticket-btn-stranger').click();
+                }
             });
             
             // Кнопка прокрутки наверх
@@ -1620,12 +1985,256 @@
                     showNotification('Ник успешно изменен!');
                 }
             });
+
+            // Колокольчик уведомлений
+            document.getElementById('notification-bell').addEventListener('click', function() {
+                // Помечаем все уведомления как прочитанные
+                userNotifications.forEach(notif => notif.read = true);
+                localStorage.setItem('userNotifications', JSON.stringify(userNotifications));
+                
+                // Переходим на вкладку "Мои запросы"
+                document.querySelector('.tab[data-tab="my"]').click();
+                
+                // Обновляем колокольчик
+                showNotificationBell(0);
+            });
+
+            // Продолжить как незнакомец
+            document.getElementById('continue-as-stranger').addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('login-modal').classList.remove('active');
+                showNotification('Вы вошли как незнакомец');
+            });
+
+            // Модальное окно входа
+            document.getElementById('login-btn').addEventListener('click', function() {
+                document.getElementById('login-modal').classList.add('active');
+            });
+
+            document.getElementById('login-submit').addEventListener('click', function() {
+                const username = document.getElementById('login-username').value.trim();
+                const password = document.getElementById('login-password').value.trim();
+                
+                if (username === 'SIVER ADMIN' && password === 'odadetkietoadminsasat1') {
+                    currentUser.role = 'admin';
+                    currentUser.isAdmin = true;
+                    currentUser.isPlayer = false;
+                    currentUser.isStranger = false;
+                    document.body.classList.add('admin-mode');
+                    document.body.classList.remove('player-mode', 'stranger-mode');
+                    document.getElementById('login-modal').classList.remove('active');
+                    showNotification('Вы успешно вошли как администратор');
+                    localStorage.setItem('adminLoggedIn', 'true');
+                    localStorage.removeItem('playerLoggedIn');
+                    updateUserInfo();
+                    renderTickets();
+                }
+                else if (username === 'zadrotic;)' && password === 'gdemoiyaichaa') {
+                    currentUser.role = 'player';
+                    currentUser.isPlayer = true;
+                    currentUser.isAdmin = false;
+                    currentUser.isStranger = false;
+                    document.body.classList.add('player-mode');
+                    document.body.classList.remove('admin-mode', 'stranger-mode');
+                    document.getElementById('login-modal').classList.remove('active');
+                    showNotification('Вы успешно вошли как игрок');
+                    localStorage.setItem('playerLoggedIn', 'true');
+                    localStorage.removeItem('adminLoggedIn');
+                    updateUserInfo();
+                    renderTickets();
+                } else {
+                    showNotification('Неверный логин или пароль', true);
+                }
+            });
+
+            document.getElementById('admin-logout').addEventListener('click', function() {
+                currentUser.role = 'stranger';
+                currentUser.isAdmin = false;
+                currentUser.isPlayer = false;
+                currentUser.isStranger = true;
+                document.body.classList.remove('admin-mode');
+                document.body.classList.add('stranger-mode');
+                showNotification('Вы вышли из режима администратора');
+                localStorage.removeItem('adminLoggedIn');
+                updateUserInfo();
+                renderTickets();
+            });
+
+            document.getElementById('player-logout').addEventListener('click', function() {
+                currentUser.role = 'stranger';
+                currentUser.isPlayer = false;
+                currentUser.isAdmin = false;
+                currentUser.isStranger = true;
+                document.body.classList.remove('player-mode');
+                document.body.classList.add('stranger-mode');
+                showNotification('Вы вышли из режима игрока');
+                localStorage.removeItem('playerLoggedIn');
+                updateUserInfo();
+                renderTickets();
+            });
+
+            // Закрытие модального окна при клике вне его
+            document.getElementById('login-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+
+            // Открытие формы нового тикета
+            document.getElementById('new-ticket-btn').addEventListener('click', function() {
+                if (currentUser.name === 'Неизвестный игрок') {
+                    showNotification('Пожалуйста, сначала установите ваш ник', true);
+                    return;
+                }
+                
+                const cooldownError = checkCooldown('ticket');
+                if (cooldownError) {
+                    showNotification(cooldownError, true);
+                    return;
+                }
+                
+                const form = document.getElementById('ticket-form');
+                form.style.display = form.style.display === 'none' ? 'block' : 'none';
+                
+                if (form.style.display === 'block') {
+                    form.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+
+            document.getElementById('new-ticket-btn-stranger').addEventListener('click', function() {
+                if (currentUser.name === 'Неизвестный игрок') {
+                    showNotification('Пожалуйста, сначала установите ваш ник', true);
+                    return;
+                }
+                
+                const cooldownError = checkCooldown('ticket');
+                if (cooldownError) {
+                    showNotification(cooldownError, true);
+                    return;
+                }
+                
+                const form = document.getElementById('ticket-form-stranger');
+                form.style.display = form.style.display === 'none' ? 'block' : 'none';
+                
+                if (form.style.display === 'block') {
+                    form.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+
+            // Отправка формы нового тикета
+            document.getElementById('submit-ticket').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (currentUser.name === 'Неизвестный игрок') {
+                    showNotification('Пожалуйста, сначала установите ваш ник', true);
+                    return;
+                }
+
+                const title = document.getElementById('ticket-title').value.trim();
+                const category = document.getElementById('ticket-category').value;
+                const content = document.getElementById('ticket-content').value.trim();
+
+                if (!title || !content) {
+                    showNotification('Пожалуйста, заполните все поля', true);
+                    return;
+                }
+
+                const cooldownError = checkCooldown('ticket');
+                if (cooldownError) {
+                    showNotification(cooldownError, true);
+                    return;
+                }
+
+                createNewTicket(title, content, category, currentUser.name);
+
+                this.reset();
+                document.getElementById('ticket-form').style.display = 'none';
+                showNotification('Ваш запрос успешно создан!');
+                updateLastAction('ticket');
+            });
+
+            document.getElementById('submit-ticket-stranger').addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (currentUser.name === 'Неизвестный игрок') {
+                    showNotification('Пожалуйста, сначала установите ваш ник', true);
+                    return;
+                }
+
+                const title = document.getElementById('ticket-title-stranger').value.trim();
+                const category = document.getElementById('ticket-category-stranger').value;
+                const content = document.getElementById('ticket-content-stranger').value.trim();
+
+                if (!title || !content) {
+                    showNotification('Пожалуйста, заполните все поля', true);
+                    return;
+                }
+
+                const cooldownError = checkCooldown('ticket');
+                if (cooldownError) {
+                    showNotification(cooldownError, true);
+                    return;
+                }
+
+                createNewTicket(title, content, category, currentUser.name);
+
+                this.reset();
+                document.getElementById('ticket-form-stranger').style.display = 'none';
+                showNotification('Ваш запрос успешно создан!');
+                updateLastAction('ticket');
+            });
+
+            // Поиск
+            document.getElementById('search-input').addEventListener('input', filterTickets);
+            document.getElementById('search-btn').addEventListener('click', filterTickets);
+
+            // Переключение вкладок
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    filterTickets();
+                });
+            });
+
+            // Фильтрация тикетов
+            document.querySelectorAll('.filter-options input').forEach(input => {
+                input.addEventListener('change', filterTickets);
+            });
         });
 
         // Обновление информации о пользователе
         function updateUserInfo() {
             document.getElementById('user-nickname').textContent = currentUser.name;
             document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            
+            let statusText = '';
+            let badgeClass = '';
+            
+            if (currentUser.isAdmin) {
+                statusText = 'Администратор системы';
+                badgeClass = 'badge-admin';
+            } else if (currentUser.isPlayer) {
+                statusText = 'Игрок SIVERSTAL SMP';
+                badgeClass = 'badge-player';
+            } else {
+                statusText = 'Незнакомец';
+                badgeClass = 'badge-stranger';
+            }
+            
+            document.getElementById('user-status').textContent = statusText;
+            
+            const userBadge = document.querySelector('.user-info .user-badge');
+            if (userBadge) {
+                userBadge.className = `user-badge ${badgeClass}`;
+                userBadge.textContent = currentUser.isAdmin ? 'Админ' : (currentUser.isPlayer ? 'Игрок' : 'Незнакомец');
+            }
+            
+            if (currentUser.role !== 'admin') {
+                document.getElementById('notification-bell').style.display = 'flex';
+            } else {
+                document.getElementById('notification-bell').style.display = 'none';
+            }
         }
 
         // Обработка скролла
@@ -1650,43 +2259,6 @@
             }
         }
 
-        // Модальное окно входа
-        document.getElementById('login-btn').addEventListener('click', function() {
-            document.getElementById('login-modal').classList.add('active');
-        });
-
-        document.getElementById('login-submit').addEventListener('click', function() {
-            const username = document.getElementById('login-username').value.trim();
-            const password = document.getElementById('login-password').value.trim();
-            
-            // ПРАВИЛЬНЫЕ ДАННЫЕ ДЛЯ ВХОДА АДМИНИСТРАТОРА
-            if (username === 'SIVER ADMIN' && password === 'odadetkietoadminsasat1') {
-                currentUser.isAdmin = true;
-                document.body.classList.add('admin-mode');
-                document.getElementById('login-modal').classList.remove('active');
-                showNotification('Вы успешно вошли как администратор');
-                localStorage.setItem('adminLoggedIn', 'true');
-                renderTickets(); // Перерисовываем для показа админских функций
-            } else {
-                showNotification('Неверный логин или пароль', true);
-            }
-        });
-
-        document.getElementById('admin-logout').addEventListener('click', function() {
-            currentUser.isAdmin = false;
-            document.body.classList.remove('admin-mode');
-            showNotification('Вы вышли из режима администратора');
-            localStorage.removeItem('adminLoggedIn');
-            renderTickets(); // Перерисовываем для скрытия админских функций
-        });
-
-        // Закрытие модального окна при клике вне его
-        document.getElementById('login-modal').addEventListener('click', function(e) {
-            if (e.target === this) {
-                this.classList.remove('active');
-            }
-        });
-
         // Показать уведомление
         function showNotification(message, isError = false) {
             const notification = document.getElementById('notification');
@@ -1699,36 +2271,6 @@
             }, 3000);
         }
 
-        // Открытие формы нового тикета
-        document.getElementById('new-ticket-btn').addEventListener('click', function() {
-            const form = document.getElementById('ticket-form');
-            form.style.display = form.style.display === 'none' ? 'block' : 'none';
-            
-            if (form.style.display === 'block') {
-                form.scrollIntoView({ behavior: 'smooth' });
-            }
-        });
-
-        // Отправка формы нового тикета
-        document.getElementById('submit-ticket').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const title = document.getElementById('ticket-title').value.trim();
-            const category = document.getElementById('ticket-category').value;
-            const content = document.getElementById('ticket-content').value.trim();
-
-            if (!title || !content) {
-                showNotification('Пожалуйста, заполните все поля', true);
-                return;
-            }
-
-            createNewTicket(title, content, category, currentUser.name);
-
-            this.reset();
-            document.getElementById('ticket-form').style.display = 'none';
-            showNotification('Ваш запрос успешно создан!');
-        });
-
         // Рендеринг тикетов
         function renderTickets() {
             const ticketList = document.getElementById('ticket-list');
@@ -1740,9 +2282,14 @@
                         <i class="fas fa-inbox"></i>
                         <h3>Пока нет ни одного запроса</h3>
                         <p>Будьте первым, кто создаст запрос в поддержку!</p>
-                        <button class="btn btn-primary" onclick="document.getElementById('new-ticket-btn').click()" style="margin-top: 15px;">
-                            <i class="fas fa-plus"></i> Создать первый запрос
-                        </button>
+                        ${currentUser.name !== 'Неизвестный игрок' ? 
+                            `<button class="btn btn-primary" onclick="document.getElementById('${currentUser.isPlayer ? 'new-ticket-btn' : 'new-ticket-btn-stranger'}').click()" style="margin-top: 15px;">
+                                <i class="fas fa-plus"></i> Создать первый запрос
+                            </button>` : 
+                            `<button class="btn btn-primary" onclick="document.getElementById('change-user-btn').click()" style="margin-top: 15px;">
+                                <i class="fas fa-edit"></i> Установить ник для создания запроса
+                            </button>`
+                        }
                     </div>
                 `;
             } else {
@@ -1763,8 +2310,18 @@
             const isUrgent = ticket.category === 'stuck' && ticket.status === 'open';
             const hasLiked = hasUserLiked(ticket.id);
             
+            let authorBadge = 'badge-player';
+            let authorBadgeText = 'Игрок';
+            
+            if (ticket.authorType === 'stranger' || (currentUser.isStranger && ticket.author === currentUser.name)) {
+                authorBadge = 'badge-stranger';
+                authorBadgeText = 'Незнакомец';
+            } else if (ticket.authorType === 'admin' || (currentUser.isAdmin && ticket.author === currentUser.name)) {
+                authorBadge = 'badge-admin';
+                authorBadgeText = 'Админ';
+            }
+            
             const ticketElement = document.createElement('div');
-            // Для игроков - всегда белый фон, для админов - цветной в зависимости от приоритета
             if (currentUser.isAdmin) {
                 ticketElement.className = `ticket ${ticket.pinned ? 'pinned' : ''} ${isUrgent ? 'urgent' : ''} priority-${ticket.priority}`;
             } else {
@@ -1777,44 +2334,81 @@
             ticketElement.dataset.priority = ticket.priority;
             ticketElement.dataset.id = ticket.id;
             
-            let repliesHTML = '';
+            // СОЗДАЕМ ОБСУЖДЕНИЕ КАК В ВК С СОРТИРОВКОЙ ПО ВРЕМЕНИ
+            let discussionHTML = '';
+            
+            // Собираем все сообщения в один массив
+            let allMessages = [];
+            
+            // Основной вопрос
+            allMessages.push({
+                type: 'question',
+                author: ticket.author,
+                authorType: ticket.authorType,
+                content: ticket.content,
+                time: getMessageTime(ticket),
+                displayTime: formatMessageTime(ticket.createdAt)
+            });
+            
+            // Ответы администрации
             if (ticket.replies && ticket.replies.length > 0) {
-                repliesHTML = ticket.replies.map(reply => `
-                    <div class="admin-response">
-                        <p><strong>Ответ администрации:</strong></p>
-                        <p>${reply.content}</p>
-                        <div class="ticket-footer" style="margin-top: 10px; padding: 0; border: none;">
-                            <div class="ticket-author">
-                                <span class="user-badge badge-admin">${reply.isAdmin ? 'Админ' : 'Игрок'}</span>
-                                <span>${reply.author}</span>
-                            </div>
-                        </div>
-                    </div>
-                `).join('');
+                ticket.replies.forEach(reply => {
+                    allMessages.push({
+                        type: 'reply',
+                        author: reply.author,
+                        authorType: 'admin',
+                        content: reply.content,
+                        time: getMessageTime(reply),
+                        displayTime: formatMessageTime(reply.date)
+                    });
+                });
             }
             
-            let commentsHTML = '';
+            // Комментарии игроков
             if (ticket.comments && ticket.comments.length > 0) {
-                commentsHTML = ticket.comments.map(comment => `
-                    <div class="comment">
-                        <p>${comment.content}</p>
-                        <div class="comment-author">
-                            <span class="user-badge badge-player">Игрок</span>
-                            <span>${comment.author}</span>
-                            <span>•</span>
-                            <span>${comment.date || 'Только что'}</span>
+                ticket.comments.forEach(comment => {
+                    allMessages.push({
+                        type: 'comment',
+                        author: comment.author,
+                        authorType: comment.authorType,
+                        content: comment.content,
+                        time: getMessageTime(comment),
+                        displayTime: comment.date || 'Только что'
+                    });
+                });
+            }
+            
+            // Сортируем все сообщения по времени (от старых к новым)
+            allMessages.sort((a, b) => a.time - b.time);
+            
+            // Рендерим отсортированные сообщения
+            allMessages.forEach(message => {
+                let messageClass = 'discussion-item';
+                if (message.type === 'reply') {
+                    messageClass += ' discussion-reply';
+                } else if (message.type === 'comment') {
+                    messageClass += ' discussion-comment';
+                }
+                
+                discussionHTML += `
+                    <div class="${messageClass}">
+                        <div class="discussion-header">
+                            <span class="discussion-author">${message.author}</span>
+                            <span class="user-badge ${getBadgeClass(message.authorType)}">${getBadgeText(message.authorType)}</span>
+                            <span class="discussion-time">${message.displayTime}</span>
+                        </div>
+                        <div class="discussion-content">
+                            ${message.content}
                         </div>
                     </div>
-                `).join('');
-            }
+                `;
+            });
             
             const urgentLabel = currentUser.isAdmin && isUrgent ? '<span class="urgent-label">Нужно решить сейчас!</span>' : '';
             
-            // Определяем, какие кнопки действий показывать
             let actionButtons = '';
             
             if (currentUser.isAdmin) {
-                // Кнопки для администраторов
                 actionButtons = `
                     <button onclick="toggleReplyForm(this)">
                         <i class="fas fa-reply"></i>
@@ -1832,10 +2426,10 @@
                         <i class="fas fa-trash"></i>
                     </button>
                 `;
-            } else {
-                // Кнопки для обычных игроков
+            } else if (currentUser.isPlayer) {
+                const canComment = currentUser.name !== 'Неизвестный игрок';
                 actionButtons = `
-                    <button onclick="toggleCommentForm('${ticket.id}')">
+                    <button onclick="toggleCommentForm('${ticket.id}')" ${!canComment ? 'disabled title="Сначала установите ник"' : ''}>
                         <i class="fas fa-comment"></i>
                         Комментировать
                     </button>
@@ -1844,9 +2438,16 @@
                         <span class="like-count">${ticket.likes || 0}</span>
                     </button>
                 `;
+            } else {
+                const canComment = currentUser.name !== 'Неизвестный игрок' && ticket.author === currentUser.name;
+                actionButtons = `
+                    <button onclick="toggleCommentForm('${ticket.id}')" ${!canComment ? 'disabled title="Можно комментировать только свои тикеты"' : ''}>
+                        <i class="fas fa-comment"></i>
+                        Комментировать
+                    </button>
+                `;
             }
             
-            // Элементы управления для админов (приоритет и закрепление)
             let adminControls = '';
             if (currentUser.isAdmin) {
                 adminControls = `
@@ -1869,7 +2470,6 @@
                 `;
             }
             
-            // Для обычных игроков не показываем индикатор приоритета
             const priorityIndicator = currentUser.isAdmin ? `<span class="priority-indicator">${getPriorityText(ticket.priority)}</span>` : '';
             
             ticketElement.innerHTML = `
@@ -1885,15 +2485,18 @@
                         <span class="ticket-category">${categoryText}</span>
                     </div>
                 </div>
-                <div class="ticket-content">
-                    <p>${ticket.content}</p>
-                    ${repliesHTML}
-                    ${commentsHTML}
-                    ${adminControls}
+                
+                <div class="ticket-discussion">
+                    <div class="discussion-title">
+                        <i class="fas fa-comments"></i> Обсуждение (${allMessages.length})
+                    </div>
+                    ${discussionHTML}
                 </div>
+                
+                ${adminControls}
                 <div class="ticket-footer">
                     <div class="ticket-author">
-                        <span class="user-badge badge-player">Игрок</span>
+                        <span class="user-badge ${authorBadge}">${authorBadgeText}</span>
                         <span>${ticket.author}</span>
                     </div>
                     <div class="ticket-actions">
@@ -1908,16 +2511,41 @@
                             <option value="answered">Отвечен</option>
                             <option value="closed">Закрыт</option>
                         </select>
-                        <button class="reply-submit" onclick="submitReply('${ticket.id}', this)">Отправить</button>
+                        <button class="reply-submit" onclick="submitReply('${ticket.id}', this)">
+                            <i class="fas fa-paper-plane"></i>
+                            Отправить ответ
+                        </button>
                     </div>
                 </div>
                 <div class="comment-form">
                     <textarea class="comment-input" placeholder="Напишите комментарий..."></textarea>
-                    <button class="comment-submit" onclick="submitComment('${ticket.id}', this)">Отправить комментарий</button>
+                    <button class="comment-submit" onclick="submitComment('${ticket.id}', this)">
+                        <i class="fas fa-paper-plane"></i>
+                        Отправить комментарий
+                    </button>
                 </div>
             `;
             
             return ticketElement;
+        }
+
+        // Вспомогательные функции для бейджей
+        function getBadgeClass(authorType) {
+            switch (authorType) {
+                case 'admin': return 'badge-admin';
+                case 'player': return 'badge-player';
+                case 'stranger': return 'badge-stranger';
+                default: return 'badge-stranger';
+            }
+        }
+
+        function getBadgeText(authorType) {
+            switch (authorType) {
+                case 'admin': return 'Админ';
+                case 'player': return 'Игрок';
+                case 'stranger': return 'Незнакомец';
+                default: return 'Незнакомец';
+            }
         }
 
         // Получение текста статуса
@@ -1939,6 +2567,7 @@
                 case 'cooperation': return 'Сотрудничество';
                 case 'origin': return 'Проблемы с ориджином';
                 case 'stuck': return 'Застрял';
+                case 'artifacts': return 'Артефакты';
                 case 'other': return 'Другое';
                 default: return 'Другое';
             }
@@ -1964,6 +2593,7 @@
                 category,
                 status: 'open',
                 author,
+                authorType: currentUser.role,
                 likes: 0,
                 priority: 'medium',
                 pinned: false,
@@ -1972,7 +2602,6 @@
                 createdAt: new Date().toISOString()
             };
             
-            // Добавляем новый тикет в массив и сохраняем в Firebase
             tickets.unshift(newTicket);
             saveTicketsToFirebase();
         }
@@ -2001,19 +2630,27 @@
             }
         }
 
-        // Лайк тикета (можно ставить и убирать только один раз)
+        // Лайк тикета
         function likeTicket(ticketId) {
+            if (currentUser.isStranger) {
+                showNotification('Незнакомцы не могут ставить лайки', true);
+                return;
+            }
+
+            if (currentUser.name === 'Неизвестный игрок') {
+                showNotification('Пожалуйста, сначала установите ваш ник', true);
+                return;
+            }
+
             const ticket = tickets.find(t => t.id === ticketId);
             if (ticket) {
                 const wasLiked = toggleUserLike(ticketId);
                 
                 if (wasLiked) {
-                    // Добавляем лайк
                     if (!ticket.likes) ticket.likes = 0;
                     ticket.likes++;
                     showNotification('Лайк добавлен!');
                 } else {
-                    // Убираем лайк
                     if (ticket.likes > 0) ticket.likes--;
                     showNotification('Лайк убран');
                 }
@@ -2081,6 +2718,25 @@
 
         // Открытие/закрытие формы комментария
         function toggleCommentForm(ticketId) {
+            if (currentUser.name === 'Неизвестный игрок') {
+                showNotification('Пожалуйста, сначала установите ваш ник', true);
+                return;
+            }
+
+            if (currentUser.isStranger) {
+                const ticket = tickets.find(t => t.id === ticketId);
+                if (ticket && ticket.author !== currentUser.name) {
+                    showNotification('Незнакомцы могут комментировать только свои тикеты', true);
+                    return;
+                }
+            }
+
+            const cooldownError = checkCooldown('comment');
+            if (cooldownError) {
+                showNotification(cooldownError, true);
+                return;
+            }
+
             const ticketElement = document.querySelector(`.ticket[data-id="${ticketId}"]`);
             const commentForm = ticketElement.querySelector('.comment-form');
             
@@ -2120,16 +2776,26 @@
                 
                 saveTicketsToFirebase();
                 showNotification('Ответ успешно добавлен');
+                
+                // Очищаем форму
+                textarea.value = '';
+                replyForm.classList.remove('active');
             }
         }
 
         // Отправка комментария
         function submitComment(ticketId, button) {
-            if (!currentUser.name || currentUser.name === 'Неизвестный игрок') {
-                showNotification('Пожалуйста, установите ваш ник в профиле', true);
+            if (currentUser.name === 'Неизвестный игрок') {
+                showNotification('Пожалуйста, сначала установите ваш ник', true);
                 return;
             }
-            
+
+            const cooldownError = checkCooldown('comment');
+            if (cooldownError) {
+                showNotification(cooldownError, true);
+                return;
+            }
+
             const ticketElement = document.querySelector(`.ticket[data-id="${ticketId}"]`);
             const commentForm = ticketElement.querySelector('.comment-form');
             const textarea = commentForm.querySelector('textarea');
@@ -2146,20 +2812,22 @@
                 
                 ticket.comments.push({
                     author: currentUser.name,
+                    authorType: currentUser.role,
                     content: commentText,
                     date: new Date().toLocaleString('ru-RU')
                 });
                 
                 saveTicketsToFirebase();
                 showNotification('Комментарий добавлен');
+                updateLastAction('comment');
+                
+                // Очищаем форму
+                textarea.value = '';
+                commentForm.classList.remove('active');
             }
         }
 
         // Фильтрация тикетов
-        document.querySelectorAll('.filter-options input').forEach(input => {
-            input.addEventListener('change', filterTickets);
-        });
-
         function filterTickets() {
             const statusFilters = Array.from(document.querySelectorAll('input[name="filter"]:checked')).map(i => i.value);
             const categoryFilters = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(i => i.value);
@@ -2183,19 +2851,6 @@
                 ticket.style.display = (statusMatch && categoryMatch && searchMatch && tabMatch) ? 'block' : 'none';
             });
         }
-
-        // Поиск
-        document.getElementById('search-input').addEventListener('input', filterTickets);
-        document.getElementById('search-btn').addEventListener('click', filterTickets);
-
-        // Переключение вкладок
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', function() {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
-                filterTickets();
-            });
-        });
     </script>
 </body>
 </html>
