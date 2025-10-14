@@ -1954,6 +1954,31 @@
             showNotification('Тикет удален');
         }
 
+        // Функция изменения статуса тикета
+        function changeTicketStatus(ticketId, status) {
+            if (!currentUser.isAdmin) {
+                showNotification('Только администраторы могут изменять статус тикетов', true);
+                return;
+            }
+            
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (ticket) {
+                ticket.status = status;
+                saveTicketsToFirebase();
+                showNotification(`Статус тикета изменен на: ${getStatusText(status)}`);
+                
+                // Обновляем отображение статуса в интерфейсе
+                const ticketElement = document.querySelector(`.ticket[data-id="${ticketId}"]`);
+                if (ticketElement) {
+                    const statusElement = ticketElement.querySelector('.ticket-status');
+                    if (statusElement) {
+                        statusElement.textContent = getStatusText(status);
+                        statusElement.className = `ticket-status status-${status}`;
+                    }
+                }
+            }
+        }
+
         // Функция для получения времени из сообщения
         function getMessageTime(message) {
             if (message.date) {
@@ -2613,10 +2638,10 @@
                 <div class="reply-form admin-only">
                     <textarea class="reply-input" placeholder="Напишите ответ..."></textarea>
                     <div class="admin-controls">
-                        <select class="status-select">
-                            <option value="open">Открыт</option>
-                            <option value="answered">Отвечен</option>
-                            <option value="closed">Закрыт</option>
+                        <select class="status-select" onchange="changeTicketStatus('${ticket.id}', this.value)">
+                            <option value="open" ${ticket.status === 'open' ? 'selected' : ''}>Открыт</option>
+                            <option value="answered" ${ticket.status === 'answered' ? 'selected' : ''}>Отвечен</option>
+                            <option value="closed" ${ticket.status === 'closed' ? 'selected' : ''}>Закрыт</option>
                         </select>
                         <button class="reply-submit" onclick="submitReply('${ticket.id}', this)">
                             <i class="fas fa-paper-plane"></i>
@@ -2815,6 +2840,14 @@
             
             const ticket = button.closest('.ticket');
             const replyForm = ticket.querySelector('.reply-form');
+            const statusSelect = replyForm.querySelector('.status-select');
+            const ticketId = ticket.dataset.id;
+            
+            // Находим текущий тикет и устанавливаем правильный статус
+            const currentTicket = tickets.find(t => t.id === ticketId);
+            if (currentTicket && statusSelect) {
+                statusSelect.value = currentTicket.status;
+            }
             
             replyForm.classList.toggle('active');
             
